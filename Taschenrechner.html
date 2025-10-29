@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taschenrechner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="Taschenrechner.css">
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.jsdelivr.net/npm/decimal.js@10.4.3/decimal.min.js"></script>
+    <script>
+        function appendOperation(operator) {
+            let container = document.getElementById('ergebnis');
+            if (operator === '.' || operator === ',') {
+            let inhalt = container.innerHTML;
+            let teile = inhalt.split(/[\+\-\*\/]/);
+            let letzterBlock = teile[teile.length - 1];
+            if (letzterBlock.includes(',')) {
+            return; 
+            }
+            container.innerHTML += ',';
+             } else {
+            container.innerHTML += operator;
+            }
+        
+        }
+        function rechnungsergebnis() {
+            let container = document.getElementById('ergebnis');
+            let ausdruck = container.innerHTML.replace(',', '.');
+            ausdruck = ausdruck.replace(/(\d)(π)/g, '$1*$2');
+            ausdruck = ausdruck.replace(/π/g, 'Math.PI');
+            ausdruck = ausdruck.replace(/(Math\.PI)²/g, 'Math.pow(Math.PI,2)');
+            ausdruck = ausdruck.replace(/(\d+)²/g, 'Math.pow($1,2)');
+            let istgleich = eval(ausdruck);
+            if (typeof istgleich === "number" && !isNaN(istgleich)) {
+                if (istgleich % 1 === 0) {
+                    container.innerHTML = istgleich.toLocaleString('de-DE');
+                } else {
+                    container.innerHTML = istgleich.toFixed(2).replace('.', ',');
+                }
+            } else {
+                container.innerHTML = "Fehler";
+            }
+            
+        }
+        function hoch2() {
+            let container = document.getElementById('ergebnis');
+            if (!container.innerHTML.endsWith('²')) {
+            container.innerHTML += '²';
+            }
+        }  
+        let delInterval=null  
+        function löschen(){
+            let container = document.getElementById('ergebnis');
+            if(container.innerHTML.endsWith(" ")) {
+                container.innerHTML = container.innerHTML.slice(0, -3);
+            }else if(container.innerHTML.endsWith("r")) {
+                container.innerHTML = container.innerHTML.slice(0, -6);
+            }else if(container.innerHTML.endsWith("€")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith("$")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith("£")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith("¥")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith("₽")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith("₿")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith("m")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith("ß")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith("i")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith(".")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else if(container.innerHTML.endsWith("MJ")) {
+                container.innerHTML = container.innerHTML.slice(0, -100);
+            }else{
+            container.innerHTML = container.innerHTML.slice(0, -1);
+            }
+            waehrungsButtonsAktivieren();
+            laengenButtonsAktivieren();
+            energieButtonsAktivieren(); 
+        }
+        function löschenseitenwechsel(){
+            let container = document.getElementById('ergebnis');
+            container.innerHTML = container.innerHTML.slice(0, -100);
+
+        }
+        function delHoldStart(){
+            
+            delInterval=setInterval(löschen, 100);
+        }
+        function delHoldEnd(){
+            clearInterval(delInterval);
+        }
+        function seitenwechsel1(){
+            document.getElementById('seite1').style.display='none';
+            document.getElementById('seite2').style.display = 'block';
+            document.getElementById('währungsrechner').style.display='none';
+            document.getElementById('längenrechner').style.display='none';
+            document.getElementById('energierechner').style.display='none';
+            löschenseitenwechsel();
+        }
+        function seitenwechsel2(){
+            document.getElementById('seite2').style.display='none';
+            document.getElementById('seite1').style.display = 'block';
+            document.getElementById('währungsrechner').style.display='none';
+            document.getElementById('längenrechner').style.display='none';
+            document.getElementById('energierechner').style.display='none';            
+            löschenseitenwechsel();            
+        }
+        function seitenwechsel3(){
+            document.getElementById('seite2').style.display = 'block';
+            document.getElementById('seite1').style.display='none';
+            document.getElementById('währungsrechner').style.display='none';
+            document.getElementById('längenrechner').style.display='none';
+            document.getElementById('energierechner').style.display='none';           
+            waehrungsButtonsAktivieren();
+            löschenseitenwechsel();
+        }
+        function seitenwechsel4(){
+            document.getElementById('seite2').style.display = 'block';
+            document.getElementById('seite1').style.display='none';
+            document.getElementById('währungsrechner').style.display='none';
+            document.getElementById('längenrechner').style.display='none';
+            document.getElementById('energierechner').style.display='none';          
+            laengenButtonsAktivieren();
+            löschenseitenwechsel();
+           
+        }
+        function seitenwechsel5(){
+            document.getElementById('seite2').style.display = 'block';
+            document.getElementById('seite1').style.display='none';
+            document.getElementById('währungsrechner').style.display='none';
+            document.getElementById('längenrechner').style.display='none';
+            document.getElementById('energierechner').style.display='none';  
+            energieButtonsAktivieren();         
+            laengenButtonsAktivieren();
+            löschenseitenwechsel();
+            
+        }
+        function währungsrechner(){
+            document.getElementById('seite2').style.display='none';
+            document.getElementById('seite1').style.display='none';
+            document.getElementById('währungsrechner').style.display = 'block';
+            document.getElementById('längenrechner').style.display='none';
+            document.getElementById('energierechner').style.display='none';            
+            löschenseitenwechsel();
+           
+        }
+        function längenrechner(){
+            document.getElementById('seite2').style.display='none';
+            document.getElementById('seite1').style.display='none';
+            document.getElementById('währungsrechner').style.display = 'none';
+            document.getElementById('längenrechner').style.display='block';
+            document.getElementById('energierechner').style.display='none';          
+            löschenseitenwechsel();
+            
+        }
+        function energierechner(){
+            document.getElementById('seite2').style.display='none';
+            document.getElementById('seite1').style.display='none';
+            document.getElementById('währungsrechner').style.display = 'none';
+            document.getElementById('längenrechner').style.display='none';
+            document.getElementById('energierechner').style.display='block';
+            löschenseitenwechsel();
+            document.getElementById('ergebnis').textContent = "Masse:"+" ";
+        }
+    function rechnungsergebnisumrechnung(faktor, zeichen) {
+            let container = document.getElementById('ergebnis');
+            let wert = container.innerHTML.replace(',', '.');
+            if (zeichen === 'MJ') {
+            if (wert.startsWith("Masse:")) {
+            wert = wert.replace("Masse:", "").trim();
+            }
+            if (/^\d+(\.\d+)?$/.test(wert)) {
+            let ergebnisNum = parseFloat(wert) * faktor;
+            let ergebnis;
+            if (ergebnisNum % 1 === 0) {
+                ergebnis = ergebnisNum.toLocaleString('de-DE');
+            } else {
+                ergebnis = ergebnisNum.toFixed(2).replace('.', ',');
+            }
+            container.innerHTML = "E=" + ergebnis+' '+zeichen;
+            } else {
+            container.innerHTML = "Fehler";              
+            }             
+            }   
+            let ergebnis;
+            if (zeichen === 'Lichtjahre.') {
+            let dezimalWert = new Decimal(wert);
+            let dezimalFaktor = new Decimal(faktor);
+            let ergebnisNum = dezimalWert.times(dezimalFaktor);
+            ergebnis = ergebnisNum.toFixed(50).replace(/\.?0+$/, '').replace('.', ',');
+            container.innerHTML = ergebnis + zeichen;
+            return;
+            }
+            let ergebnisNum = parseFloat(wert) * faktor;
+            if (!isNaN(ergebnisNum)) {
+            if (zeichen === '₿') {
+                ergebnis = ergebnisNum.toLocaleString('de-DE');
+            }else if(zeichen === 'km') {
+                ergebnis = (ergebnisNum % 1 === 0) ? ergebnisNum.toLocaleString('de-DE') : ergebnisNum.toFixed(3).replace('.', ',');
+            }else if(zeichen === 'Lichtjahre.') {
+                ergebnis = (ergebnisNum % 1 === 0) ? ergebnisNum.toLocaleString('de-DE') : ergebnisNum.toFixed(100).replace('.', ',');
+            }
+             else {
+            if (ergebnisNum % 1 === 0) {
+                ergebnis = ergebnisNum.toLocaleString('de-DE');
+            } else {
+                ergebnis = ergebnisNum.toFixed(2).replace('.', ',');
+            }}
+            container.innerHTML = ergebnis + zeichen;
+            } else {
+            container.innerHTML = "Fehler"};
+            document.querySelectorAll('#währungsrechner td').forEach(td => {
+                if (!['DEL', '⭠', '⭢'].includes(td.innerText)) {
+                    td.onclick = null;
+                    td.style.opacity = "0.5";
+                    td.style.pointerEvents = "none";
+                }
+            });
+            document.querySelectorAll('#längenrechner td').forEach(td => {
+                if (!['DEL', '⭠', '⭢' , 'in Fußballfeldern', 'in Lichtjahren'].includes(td.innerText)) {
+                    td.onclick = null;
+                    td.style.opacity = "0.5";
+                    td.style.pointerEvents = "none";
+                }
+            });
+            document.querySelectorAll('#energierechner td').forEach(td => {
+                if (!['DEL', '⭠', '⭢', 'in Mio Tonnen TNT', 'in Atombomben'].includes(td.innerText)) {
+                    td.onclick = null;
+                    td.style.opacity = "0.5";
+                    td.style.pointerEvents = "none";
+                }
+            });
+            }
+        
+        function waehrungsButtonsAktivieren() {
+            document.querySelectorAll('#währungsrechner td').forEach(td => {
+            switch(td.innerText) {
+            case 'DEL': td.onclick = löschen; break;
+            case '⭠': td.onclick = seitenwechsel3; break;
+            case '$⭢€': td.onclick = function() {rechnungsergebnisumrechnung(0.85, '€'); }; break;
+            case '€⭢$': td.onclick = function() {rechnungsergebnisumrechnung(1.18, '$'); }; break;
+            case '€⭢£': td.onclick = function() {rechnungsergebnisumrechnung(0.86, '£'); }; break;
+            case '€⭢¥': td.onclick = function() {rechnungsergebnisumrechnung(169.26, '¥'); }; break;
+            case '€⭢₽': td.onclick = function() {rechnungsergebnisumrechnung(92.66, '₽'); }; break;
+            case '₿⭢€': td.onclick = function() {rechnungsergebnisumrechnung(89445.08, '€'); }; break;
+            case '€⭢₿': td.onclick = function() {rechnungsergebnisumrechnung(0.000011, '₿'); }; break;
+            case ',': td.onclick = function() { appendOperation(','); }; break;
+            default:
+                if (!isNaN(parseInt(td.innerText))) {
+                    td.onclick = function() { appendOperation(td.innerText); };
+                } else {
+                    td.onclick = null;
+                }
+            }
+            td.style.opacity = "";
+            td.style.pointerEvents = "";
+            });
+        }
+        function laengenButtonsAktivieren() {
+            document.querySelectorAll('#längenrechner td').forEach(td => {
+            switch(td.innerText) {
+            case 'DEL':td.onclick = löschen; break;
+            case '⭠':td.onclick = seitenwechsel4; break;
+            case 'cm⭢m':td.onclick = function() { rechnungsergebnisumrechnung(0.01, 'm'); }; break;
+            case 'm⭢km':td.onclick = function() { rechnungsergebnisumrechnung(0.001, 'km'); }; break;
+            case 'm⭢Fuß':td.onclick = function() { rechnungsergebnisumrechnung(3.28084, 'Fuß'); }; break;
+            case 'km⭢Meilen':td.onclick = function() { rechnungsergebnisumrechnung(0.621371, 'mi'); }; break;
+            case 'in Fußballfeldern':td.onclick = function() { rechnungsergebnisinfußballfelder(); }; break;
+            case 'in Lichtjahren':td.onclick = function() { rechnungsergebnisinlichtjahren(); }; break;
+            case ',':td.onclick = function() { appendOperation(','); }; break;
+            default:
+                if (!isNaN(parseInt(td.innerText))) {
+                    td.onclick = function() { appendOperation(td.innerText); };
+                }else {
+                    td.onclick = null;
+                }
+            }
+            td.style.opacity = "";
+            td.style.pointerEvents = "";
+            });
+        }
+        function energieButtonsAktivieren() {
+            document.querySelectorAll('#energierechner td').forEach(td => {
+            switch(td.innerText) {
+            case 'DEL': td.onclick = löschen; break;
+            case '⭠': td.onclick = seitenwechsel5; break;
+            case 'Auto': td.onclick = function() { rechnungsergebnisumrechnung(0.01, 'm'); }; break;
+            case 'Katze': td.onclick = function() { rechnungsergebnisumrechnung(0.001, 'km'); }; break;
+            case 'g': td.onclick = function() { rechnungsergebnisumrechnung(89875518, 'MJ'); }; break;
+            case 'kg': td.onclick = function() { rechnungsergebnisumrechnung(89875517874, 'MJ'); }; break;
+            case 't': td.onclick = function() { rechnungsergebnisumrechnung(89875517873682, 'MJ'); }; break;
+            case 'in Mio Tonnen TNT': td.onclick = function() { rechnungsergebnisinfußballfelder(); }; break;
+            case 'in Atombomben': td.onclick = function() { rechnungsergebnisinlichtjahren(); }; break;
+            case ',': td.onclick = function() { appendOperation(','); }; break;
+            default:
+                if (!isNaN(parseInt(td.innerText))) {
+                    td.onclick = function() { appendOperation(td.innerText); };
+                } else {
+                    td.onclick = null;
+                }
+            }
+            td.style.opacity = "";
+            td.style.pointerEvents = "";
+            });
+        }
+        function rechnungsergebnisinfußballfelder() {
+            let container = document.getElementById('ergebnis');
+            let text = container.innerHTML.trim();
+            let match = text.match(/^([\d\.,]+)\s*(m|km|Fuß|mi)\.?$/);
+            if (!match) {
+                container.innerHTML = "Fehler";
+                return;
+            }
+            let wert = parseFloat(match[1].replace(',', '.'));
+            let einheit = match[2];
+            let faktor;
+            if (einheit === "m") {
+                faktor = 1 / 105; 
+            } else if (einheit === "km") {
+                faktor = 1 / 0.105; 
+            } else if (einheit === "Fuß") {
+                faktor = 1 / 344.48;
+            } else if (einheit === "mi") {
+                faktor = 1 / 0.065;
+            } else {
+                container.innerHTML = "Fehler";
+                return;
+            }
+            let ergebnis = wert * faktor;
+            let ergebnisStr = (ergebnis % 1 === 0 ? ergebnis.toLocaleString('de-DE') : ergebnis.toFixed(2).replace('.', ','));
+            container.innerHTML = ergebnisStr + " Fußballfelder.";
+        }
+        function rechnungsergebnisinlichtjahren() {
+            let container = document.getElementById('ergebnis');
+            let text = container.innerHTML.trim();
+            let match = text.match(/^([\d\.,]+)\s*(m|km|Fuß|mi)\.?$/);
+            if (!match) {
+            container.innerHTML = "Fehler";
+            return;
+            }
+            let wert = new Decimal(match[1].replace(',', '.'));
+            let einheit = match[2];
+            let faktor;
+            if (einheit === "m") {
+            faktor = new Decimal('1.057e-16');
+            } else if (einheit === "km") {
+            faktor = new Decimal('1.057e-13');
+            } else if (einheit === "Fuß") {
+            faktor = new Decimal('3.2217e-17');
+            } else if (einheit === "mi") {
+            faktor = new Decimal('1.7011e-13');
+            } else {
+            container.innerHTML = "Fehler";
+            return;
+            }
+            let ergebnis = wert.times(faktor);
+            let ergebnisStr;
+            if (ergebnis.abs().greaterThan('1e+21') ) {
+                ergebnisStr = ergebnis.toPrecision(20).replace('.', ',');
+            } else {
+                ergebnisStr = ergebnis.toFixed(20).replace(/\.?0+$/, '').replace('.', ',');
+            }
+            container.innerHTML = ergebnisStr + " Lichtjahre.";
+        }
+        function rechnungsergebnisintsarbomben(){
+            let container = document.getElementById('ergebnis');
+            let text = container.innerHTML.trim();
+            let match = text.match(/^E=?\s*([\d\.,]+)\s*MJ\.?$/);
+            if (!match) {
+            container.innerHTML = "Fehler";
+            return;
+            }
+            let wert = new Decimal(match[1].replace(',', '.'));
+            let einheit = match[2];
+            let faktor;
+            if (einheit === "MJ") {
+            faktor = 1/210000000000;
+            } else {
+            container.innerHTML = "Fehler";
+            return;
+            }
+            let ergebnis = wert.times(faktor);
+            container.innerHTML = ergebnis + " Tsar Bomben.";
+        }
+    </script>
+</head>
+<body>
+<div id="ergebnis" style="display: block;"></div> 
+<div id="seite1">
+<table>
+    <tr>
+        <td onclick="seitenwechsel1()">⭢</td>
+        <td onclick="appendOperation('π')">π</td>
+        <td onclick="hoch2()">x²</td>
+        <td onmousedown="delHoldStart()" 
+            onmouseup="delHoldEnd()" 
+            onmouseleave="delHoldEnd()"
+            onclick="löschen()">DEL</td>
+    </tr>
+     <tr>
+      <td onclick="appendOperation(7)" >7</td>
+      <td onclick="appendOperation(8)" >8</td>
+      <td onclick="appendOperation(9)" >9</td>
+      <td onclick="appendOperation(' - ')"class="penis">-</td>
+     </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(4)">4</td>
+      <td onclick="appendOperation(5)">5</td>
+      <td onclick="appendOperation(6)">6</td>
+      <td onclick="appendOperation(' / ')"class="penis">/</td>
+      
+     </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(1)">1</td>
+      <td onclick="appendOperation(2)">2</td>
+      <td onclick="appendOperation(3)">3</td>
+      <td onclick="appendOperation(' * ')"class="penis">*</td>
+     </tr>
+
+     
+     <tr>
+      <td onclick="appendOperation(0)">0</td>
+      <td onclick="appendOperation(',')"class="penis">,</td>
+      <td onclick="rechnungsergebnis()" id="istgleich" class="penis">=</td>
+      <td onclick="appendOperation(' + ')"class="penis">+</td>
+     </tr>
+</table>
+</div>
+<div id="seite2" style="display: none;">
+<table>
+    <tr>
+        <td onclick="seitenwechsel2()">⭠</td>
+        <td onclick="währungsrechner()">$⭢€</td>
+        <td onclick="längenrechner()">📏</td>
+        <td onmousedown="delHoldStart()" 
+            onmouseup="delHoldEnd()" 
+            onmouseleave="delHoldEnd()"
+            onclick="löschen()">DEL</td>
+    </tr>
+     <tr>
+      <td onclick="energierechner()" >E=mc²</td>
+      <td onclick="appendOperation(8)" >void</td>
+      <td onclick="appendOperation(9)" >void</td>
+      <td onclick="appendOperation(' - ')"class="penis">-</td>
+     </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(4)">void</td>
+      <td onclick="appendOperation(5)">void</td>
+      <td onclick="appendOperation(6)">void</td>
+      <td onclick="appendOperation(' / ')"class="penis">/</td>
+      
+     </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(1)">void</td>
+      <td onclick="appendOperation(2)">void</td>
+      <td onclick="appendOperation(3)">void</td>
+      <td onclick="appendOperation(' * ')"class="penis">*</td>
+     </tr>
+
+     
+     <tr>
+      <td onclick="appendOperation(0)">0</td>
+      <td onclick="appendOperation(',')"class="penis">,</td>
+      <td onclick="rechnungsergebniss()" id="istgleich" class="penis">=</td>
+      <td onclick="appendOperation(' + ')"class="penis">+</td>
+     </tr>
+</table>
+</div>
+<div id="währungsrechner" style="display: none;">
+<table>
+    <tr>
+        <td onclick="seitenwechsel3()">⭠</td>
+        <td onclick="rechnungsergebnisumrechnung(0.85,'€')">$⭢€</td>
+        <td onclick="rechnungsergebnisumrechnung(1.18,'$')">€⭢$</td>
+        <td onmousedown="delHoldStart()" 
+            onmouseup="delHoldEnd()" 
+            onmouseleave="delHoldEnd()"
+            onclick="löschen()">DEL</td>
+        
+    </tr>
+     <tr>
+      <td onclick="appendOperation(7)">7</td>
+      <td onclick="appendOperation(8)">8</td>
+      <td onclick="appendOperation(9)">9</td>
+      <td onclick="rechnungsergebnisumrechnung(0.86,'£') ">€⭢£</td>
+     </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(4)">4</td>
+      <td onclick="appendOperation(5)">5</td>
+      <td onclick="appendOperation(6)">6</td>
+      <td onclick="rechnungsergebnisumrechnung(169.26,'¥')">€⭢¥</td>
+      
+     </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(1)">1</td>
+      <td onclick="appendOperation(2)">2</td>
+      <td onclick="appendOperation(3)">3</td>
+      <td onclick="rechnungsergebnisumrechnung(92.66,'₽')">€⭢₽</td>
+     </tr>
+
+     
+     <tr>
+      <td onclick="appendOperation(0)">0</td>
+      <td onclick="appendOperation('.')">,</td>
+      <td onclick="rechnungsergebnisumrechnung(89445.08,'₿')">₿⭢€</td>
+      <td onclick="rechnungsergebnisumrechnung(0.000011,'₿')">€⭢₿</td>
+      
+     
+     </tr>
+</table>
+</div>
+<div id="längenrechner" style="display: none;">
+<table>
+    <tr>
+        <td onclick="seitenwechsel4()">⭠</td>
+        <td onclick="rechnungsergebnisumrechnung(0.01,'m')">cm⭢m</td>
+        <td onclick="rechnungsergebnisumrechnung(0.001,'km')">m⭢km</td>
+        <td onmousedown="delHoldStart()" 
+            onmouseup="delHoldEnd()" 
+            onmouseleave="delHoldEnd()"
+            onclick="löschen()">DEL</td>
+        
+    </tr>
+     <tr>
+      <td onclick="appendOperation(7)">7</td>
+      <td onclick="appendOperation(8)">8</td>
+      <td onclick="appendOperation(9)">9</td>
+      <td onclick="rechnungsergebnisumrechnung(3.28084,'Fuß') ">m⭢Fuß</td>
+     </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(4)">4</td>
+      <td onclick="appendOperation(5)">5</td>
+      <td onclick="appendOperation(6)">6</td>
+      <td onclick="rechnungsergebnisumrechnung(0.621371,'mi')">km⭢Meilen</td>
+      </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(1)">1</td>
+      <td onclick="appendOperation(2)">2</td>
+      <td onclick="appendOperation(3)">3</td>
+      <td onclick="rechnungsergebnisumrechnung()">void</td>
+     </tr>
+
+     
+     <tr>
+      <td onclick="appendOperation(0)">0</td>
+      <td onclick="appendOperation(',')">,</td>
+      <td onclick="rechnungsergebnisinfußballfelder()">in Fußballfeldern</td>
+      <td onclick="rechnungsergebnisinlichtjahren()">in Lichtjahren</td>
+      
+     
+     </tr>
+</table>
+</div>
+
+<div id="energierechner" style="display: none;">
+    
+<table>
+    <tr>
+        <td onclick="seitenwechsel5()">⭠</td>
+        <td onclick="rechnungsergebnisumrechnung(0.01,'MJ')">Auto</td>
+        <td onclick="rechnungsergebnisumrechnung(0.001,'MJ')">Katze</td>
+        <td onmousedown="delHoldStart()" 
+            onmouseup="delHoldEnd()" 
+            onmouseleave="delHoldEnd()"
+            onclick="löschen()">DEL</td>
+        
+    </tr>
+     <tr>
+      <td onclick="appendOperation(7)">7</td>
+      <td onclick="appendOperation(8)">8</td>
+      <td onclick="appendOperation(9)">9</td>
+      <td onclick="rechnungsergebnisumrechnung(89875518,'MJ')">g</td>
+     </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(4)">4</td>
+      <td onclick="appendOperation(5)">5</td>
+      <td onclick="appendOperation(6)">6</td>
+      <td onclick="rechnungsergebnisumrechnung(89875517874,'MJ')">kg</td>
+      </tr>
+
+
+     <tr>
+      <td onclick="appendOperation(1)">1</td>
+      <td onclick="appendOperation(2)">2</td>
+      <td onclick="appendOperation(3)">3</td>
+      <td onclick="rechnungsergebnisumrechnung(89875517873682,'MJ')">t</td>
+     </tr>
+
+     
+     <tr>
+      <td onclick="appendOperation(0)">0</td>
+      <td onclick="appendOperation(',')">,</td>
+      <td onclick="rechnungsergebnisinmiotonnentnt (89445.08,'₿')">in Mio Tonnen TNT</td>
+      <td onclick="rechnungsergebnisintsarbomben(0.000011,'₿')">in Atombomben</td>
+      
+     
+     </tr>
+</table>
+</div>
+</body>
+</html>
